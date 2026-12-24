@@ -12,10 +12,8 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - 14
-          - 16
-          - 18
-          - 19
+          - 22
+          - 24
 
     steps:
       - uses: actions/checkout@v3

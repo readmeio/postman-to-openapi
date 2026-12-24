@@ -553,17 +553,20 @@ function parseResponseFromExamples(responses, responseHeaders) {
         code = 'default';
       }
 
-      // The OpenAPI spec requires that `description` be present on responses with content so
-      // we'll make it match the message that cooresponds to the HTTP status code.
+      // OpenAPI requires a description even when the example has no status text.
       if (!description) {
         try {
-          description = getStatusCodeMessage({ code });
+          description = code === 'default' ? code : getStatusCodeMessage(code);
         } catch (err) {
           description = code;
         }
       }
 
       if (code in statusMap) {
+        if (!Object.prototype.hasOwnProperty.call(statusMap, code)) {
+          throw new Error(`${code} is not a known HTTP status code.`);
+        }
+
         if (!(language in statusMap[code].bodies)) {
           statusMap[code].bodies[language] = [];
         }
