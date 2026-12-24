@@ -564,6 +564,10 @@ function parseResponseFromExamples(responses, responseHeaders) {
       }
 
       if (code in statusMap) {
+        if (!Object.prototype.hasOwnProperty.call(statusMap, code)) {
+          throw new Error(`${code} is not a known HTTP status code.`);
+        }
+
         if (!(language in statusMap[code].bodies)) {
           statusMap[code].bodies[language] = [];
         }

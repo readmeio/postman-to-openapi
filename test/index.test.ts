@@ -432,6 +432,15 @@ describe('Library specs', function () {
       expect(result).to.equal(EXPECTED_RESPONSES_WITHOUT_STATUS_CODE);
     });
 
+    it.each(['__proto__', 'constructor'])('should reject invalid response code %s', async code => {
+      const collection = JSON.parse(fs.readFileSync(COLLECTION_RESPONSES, 'utf8'));
+      collection.item[0].response[0].code = code;
+
+      await expect(postmanToOpenAPI(JSON.stringify(collection))).rejects.toThrow(
+        `${code} is not a known HTTP status code.`,
+      );
+    });
+
     it('should avoid headers in response', async function () {
       const result = await postmanToOpenAPI(COLLECTION_RESPONSES, OUTPUT_PATH, {
         pathDepth: 2,
