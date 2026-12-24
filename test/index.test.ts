@@ -432,6 +432,17 @@ describe('Library specs', function () {
       expect(result).to.equal(EXPECTED_RESPONSES_WITHOUT_STATUS_CODE);
     });
 
+    it('should use the HTTP status message when a response has a code but no status text', async () => {
+      const collection = JSON.parse(fs.readFileSync(COLLECTION_RESPONSES, 'utf8'));
+      delete collection.item[0].response[0].status;
+
+      const result = await postmanToOpenAPI(JSON.stringify(collection), undefined, {
+        outputFormat: 'json',
+        pathDepth: 2,
+      });
+      expect(JSON.parse(result).paths['/users'].post.responses[201].description).to.equal('201 Created');
+    });
+
     it.each(['__proto__', 'constructor'])('should reject invalid response code %s', async code => {
       const collection = JSON.parse(fs.readFileSync(COLLECTION_RESPONSES, 'utf8'));
       collection.item[0].response[0].code = code;
